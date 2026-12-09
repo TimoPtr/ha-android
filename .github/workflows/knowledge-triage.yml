@@ -31,6 +31,7 @@ jobs:
       issues: write  # removes the ai-recheck label, minimizes older bot comments, posts the comment
       pull-requests: read  # required by the gh-aw activation job
       copilot-requests: write  # the agent job runs on Copilot with the workflow token
+      id-token: write  # gh-aw 1.4.8 asks for it in its activation and conclusion jobs
     with:
       issue-number: ${{ github.event.issue.number || inputs.issue-number }}
       event-action: ${{ github.event.action || 'dispatch' }}

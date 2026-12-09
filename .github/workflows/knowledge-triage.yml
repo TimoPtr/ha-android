@@ -21,7 +21,7 @@ jobs:
     concurrency:
       group: knowledge-triage-${{ github.event.issue.number || inputs.issue-number }}
       cancel-in-progress: false
-    uses: TimoPtr/auto-triage/.github/workflows/triage.lock.yml@91b6c12b1f38e0a6b0c70f8566ebf4f6c86b5b1e # main after #28, unreleased
+    uses: TimoPtr/auto-triage/.github/workflows/triage.lock.yml@6bcf35de5f64100343960a90e56ef422ebd1f304 # auto-triage branch agent-reads-handoff-in-parts, unreleased
     # contents and actions for the checkout and the index artifact fallback, issues for the label removal
     # and the comment, pull-requests read for gh-aw's own conclusion jobs, copilot-requests for the agent.
     # Issues from anyone are triaged; a labeled event runs only for ai-recheck.

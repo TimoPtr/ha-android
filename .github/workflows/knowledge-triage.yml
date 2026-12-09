@@ -29,6 +29,7 @@ jobs:
       contents: read  # checkouts of this repository and of the bot scripts
       actions: read  # restores the index artifact and passes the handoff between jobs
       issues: write  # removes the ai-recheck label, minimizes older bot comments, posts the comment
+      checks: read  # required by the gh-aw conclusion job
       pull-requests: read  # required by the gh-aw activation job
       copilot-requests: write  # the agent job runs on Copilot with the workflow token
       id-token: write  # gh-aw 1.4.8 asks for it in its activation and conclusion jobs

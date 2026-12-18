@@ -79,9 +79,22 @@ sealed interface WebViewAction {
         open suspend fun await(): T {
             return result.await()
         }
+
+        override fun onDropped() {
+            result.cancel()
+        }
     }
 
+    /**
+     * Whether the action still makes sense when run later, once a view displays the page again.
+     * Only used when the page outlives its view, see [WebViewActionQueue].
+     */
+    val waitsForView: Boolean get() = true
+
     fun run(webView: WebView)
+
+    /** Called instead of [run] when the action will never run. */
+    fun onDropped() {}
 
     /** Navigate forward in WebView history if possible. */
     class Forward : AwaitableAction<Unit>() {
@@ -101,6 +114,9 @@ sealed interface WebViewAction {
 
     /** Perform haptic feedback on the WebView. */
     data class Haptic(val type: HapticType) : AwaitableAction<Unit>() {
+        /** A late vibration would not match what the user is doing anymore. */
+        override val waitsForView = false
+
         override fun run(webView: WebView) {
             HapticFeedbackPerformer.perform(webView, type)
             result.complete(Unit)

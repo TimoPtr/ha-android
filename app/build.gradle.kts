@@ -32,6 +32,16 @@ android {
                 }
             }
         }
+        if (project.hasProperty("benchmark")) {
+            release {
+                // Installable without the release keystore, only to run `:benchmark`.
+                signingConfig = signingConfigs.getByName("debug")
+            }
+        }
+    }
+
+    if (project.hasProperty("benchmark")) {
+        sourceSets.getByName("release").manifest.srcFile("src/benchmark/AndroidManifest.xml")
     }
 
     lint {

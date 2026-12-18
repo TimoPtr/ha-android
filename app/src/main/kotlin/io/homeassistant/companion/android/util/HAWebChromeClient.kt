@@ -7,6 +7,7 @@ import android.webkit.PermissionRequest
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebView
+import androidx.web.compose.WebChromeClientBridge
 
 /**
  * Custom [WebChromeClient] for the Home Assistant frontend WebView.
@@ -29,7 +30,7 @@ class HAWebChromeClient(
     ) -> Boolean = { _, _ -> false },
     private val onShowCustomView: (View) -> Unit = {},
     private val onHideCustomView: () -> Unit = {},
-) : WebChromeClient() {
+) : WebChromeClientBridge() {
 
     override fun onPermissionRequest(request: PermissionRequest?) {
         request?.let { onPermissionRequest.invoke(it) }

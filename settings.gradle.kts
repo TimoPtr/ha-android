@@ -3,6 +3,7 @@ include(
     ":app",
     ":wear",
     ":automotive",
+    ":benchmark",
     ":testing-unit",
     ":lint",
     ":microwakeword",

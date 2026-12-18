@@ -9,7 +9,6 @@ import android.webkit.WebView
 import android.widget.FrameLayout
 import androidx.activity.compose.BackHandler
 import androidx.annotation.MainThread
-import androidx.annotation.VisibleForTesting
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -43,7 +42,7 @@ const val BLANK_URL = "about:blank"
 /** `external_auth` query parameter to signal to the frontend authentication uses app external authentication. */
 const val EXTERNAL_AUTH_QUERY_PARAM = "external_auth"
 
-@VisibleForTesting const val HA_WEBVIEW_TAG = "ha_web_view_tag"
+const val HA_WEBVIEW_TAG = "ha_web_view_tag"
 
 /**
  * A composable that displays a WebView specifically configured for Home Assistant.
@@ -155,7 +154,6 @@ fun HAWebView(
  *
  * Scoped to the composition's lifecycle owner, so leaving the screen, the app, or the composition freezes the view.
  */
-@VisibleForTesting
 @Composable
 internal fun WebViewLifecycleEffect(webView: WebView?, manager: WebViewTimersManager = webViewTimersManager) {
     if (webView != null) {
@@ -220,7 +218,7 @@ fun WebView.settings(configureDsl: WebSettings.() -> Unit) {
     }
 }
 
-private fun applyWebContentsDebugging(debuggingEnabled: Boolean?) {
+internal fun applyWebContentsDebugging(debuggingEnabled: Boolean?) {
     when {
         BuildConfig.DEBUG -> WebView.setWebContentsDebuggingEnabled(true)
         debuggingEnabled != null -> WebView.setWebContentsDebuggingEnabled(debuggingEnabled)
@@ -228,7 +226,7 @@ private fun applyWebContentsDebugging(debuggingEnabled: Boolean?) {
 }
 
 @SuppressLint("SetJavaScriptEnabled")
-private fun WebView.defaultSettings() {
+internal fun WebView.defaultSettings() {
     settings {
         // https://github.com/home-assistant/android/pull/3353
         minimumFontSize = 5
@@ -244,7 +242,7 @@ private fun WebView.defaultSettings() {
 }
 
 @Suppress("DEPRECATION")
-private fun WebSettings.setNightModeTheme(nightModeTheme: NightModeTheme, uiMode: Int) {
+internal fun WebSettings.setNightModeTheme(nightModeTheme: NightModeTheme, uiMode: Int) {
     if (!SdkVersion.isAtLeast(Build.VERSION_CODES.TIRAMISU) &&
         WebViewFeature.isFeatureSupported(WebViewFeature.FORCE_DARK) &&
         WebViewFeature.isFeatureSupported(WebViewFeature.FORCE_DARK_STRATEGY)

@@ -177,6 +177,7 @@ internal fun FrontendScreen(
         }
 
     FrontendScreenContent(
+        webContentState = viewModel.webContentState,
         viewState = viewState,
         errorStateProvider = viewModel as FrontendConnectionErrorStateProvider,
         getWebViewClient = viewModel::getWebViewClient,
@@ -270,6 +271,7 @@ internal fun FrontendScreenContent(
     improvScanRequested: Boolean = false,
     processImprovScanRequests: suspend () -> Unit = {},
     prepareUrlLoad: suspend (String) -> Unit = {},
+    webContentState: FrontendWebContentState? = null,
 ) {
     var webView by remember { mutableStateOf<WebView?>(null) }
     val content = (viewState as? FrontendViewState.Content)
@@ -282,6 +284,7 @@ internal fun FrontendScreenContent(
     BackHandler(enabled = content?.canGoBack == true) { webView?.goBack() }
 
     FrontendScreenEffects(
+        webContentState = webContentState,
         webView = webView,
         url = viewState.url,
         getWebViewClient = getWebViewClient,
@@ -311,6 +314,8 @@ internal fun FrontendScreenContent(
     Box(modifier = modifier.fillMaxSize()) {
         // Always render WebView at base layer
         SafeHAWebView(
+            webContentState = webContentState,
+            onWebViewReleased = { released -> if (webView === released) webView = null },
             onWebViewCreated = { webView = it },
             webChromeClient = webChromeClient,
             contentState = viewState as? FrontendViewState.Content,
@@ -378,6 +383,7 @@ private fun FrontendScreenHandlers(
 
 @Composable
 private fun FrontendScreenEffects(
+    webContentState: FrontendWebContentState?,
     webView: WebView?,
     url: String,
     getWebViewClient: suspend () -> WebViewClient,
@@ -415,6 +421,7 @@ private fun FrontendScreenEffects(
     )
 
     WebViewEffects(
+        webContentState = webContentState,
         webView = webView,
         url = url,
         getWebViewClient = getWebViewClient,
@@ -611,6 +618,8 @@ private fun ErrorOverlay(
  */
 @Composable
 private fun SafeHAWebView(
+    webContentState: FrontendWebContentState?,
+    onWebViewReleased: (WebView) -> Unit,
     onWebViewCreated: (WebView) -> Unit,
     contentState: FrontendViewState.Content?,
     onWebViewCreationFailed: (Throwable) -> Unit,
@@ -653,23 +662,44 @@ private fun SafeHAWebView(
                 )
             }
 
-            HAWebView(
-                nightModeTheme = nightModeTheme,
-                modifier = Modifier
-                    .weight(1f)
-                    .then(if (serverHandleInsets) Modifier.imePadding() else Modifier)
-                    .background(Color.Transparent),
-                configure = {
-                    configureForFrontend(
-                        webChromeClient = webChromeClient,
-                        onWebViewCreated = onWebViewCreated,
-                        onDownloadRequested = onDownloadRequested,
-                        onGesture = onGesture,
-                    )
-                },
-                onWebViewCreationFailed = onWebViewCreationFailed,
-                debuggingEnabled = webViewDebugEnabled,
-            )
+            val webViewModifier = Modifier
+                .weight(1f)
+                .then(if (serverHandleInsets) Modifier.imePadding() else Modifier)
+                .background(Color.Transparent)
+            if (webContentState != null) {
+                FrontendWebSurface(
+                    state = webContentState,
+                    nightModeTheme = nightModeTheme,
+                    debuggingEnabled = webViewDebugEnabled,
+                    // Unlike AndroidView, a WebSurface takes the minimum constraints: without this it is 0px high.
+                    modifier = webViewModifier.fillMaxHeight(),
+                    onBridgeAttached = { bridge ->
+                        bridge.configureForFrontend(
+                            webChromeClient = webChromeClient,
+                            onWebViewCreated = onWebViewCreated,
+                            onDownloadRequested = onDownloadRequested,
+                            onGesture = null,
+                        )
+                    },
+                    onBridgeReleased = onWebViewReleased,
+                    onGesture = onGesture,
+                )
+            } else {
+                HAWebView(
+                    nightModeTheme = nightModeTheme,
+                    modifier = webViewModifier,
+                    configure = {
+                        configureForFrontend(
+                            webChromeClient = webChromeClient,
+                            onWebViewCreated = onWebViewCreated,
+                            onDownloadRequested = onDownloadRequested,
+                            onGesture = onGesture,
+                        )
+                    },
+                    onWebViewCreationFailed = onWebViewCreationFailed,
+                    debuggingEnabled = webViewDebugEnabled,
+                )
+            }
 
             // Right safe area
             if (!serverHandleInsets) {
@@ -708,7 +738,7 @@ private fun WebView.configureForFrontend(
     webChromeClient: WebChromeClient?,
     onWebViewCreated: (WebView) -> Unit,
     onDownloadRequested: (url: String, contentDisposition: String, mimetype: String) -> Unit,
-    onGesture: (GestureDirection, Int) -> Unit,
+    onGesture: ((GestureDirection, Int) -> Unit)?,
 ) {
     onWebViewCreated(this)
 
@@ -726,7 +756,8 @@ private fun WebView.configureForFrontend(
         onDownloadRequested(url, contentDisposition, mimetype)
     }
 
-    setOnTouchListener(FrontendSwipeListener(view = this, onGesture = onGesture))
+    // Never called by a WebSurface, which observes the swipes from Compose instead.
+    onGesture?.let { setOnTouchListener(FrontendSwipeListener(view = this, onGesture = it)) }
 }
 
 /**
@@ -738,6 +769,7 @@ private fun WebView.configureForFrontend(
  */
 @Composable
 private fun WebViewEffects(
+    webContentState: FrontendWebContentState?,
     webView: WebView?,
     url: String,
     getWebViewClient: suspend () -> WebViewClient,
@@ -749,11 +781,17 @@ private fun WebViewEffects(
     if (webView != null && webViewSettings != null) {
         val currentWebViewSettings by rememberUpdatedState(webViewSettings)
         LaunchedEffect(webView, url) {
+            // A WebContent keeps its page across views: only load when the URL really changed.
+            if (webContentState?.loadedUrl == url) return@LaunchedEffect
             val webViewClient = getWebViewClient()
             webView.webViewClient = webViewClient
             // Every listener must be registered before loadUrl to avoid a native crash.
             // See https://issues.chromium.org/issues/573671233.
-            if (webViewClient is HAWebViewClient) webViewClient.historyObserver?.observe(webView)
+            // Listeners belong to the WebContent: registering them again from a newer view throws.
+            if (webViewClient is HAWebViewClient && webContentState?.isHistoryObserved != true) {
+                webViewClient.historyObserver?.observe(webView)
+                webContentState?.isHistoryObserved = true
+            }
             frontendJsCallback.attachToWebView(webView)
             // Must run after the WebViewClient is set and before loadUrl, see
             // FrontendViewModel.prepareUrlLoad.
@@ -762,15 +800,24 @@ private fun WebViewEffects(
             webView.applyFrontendSettings(currentWebViewSettings)
             Timber.v("Load url ${sensitive(url)}")
             webView.loadUrl(url)
+            webContentState?.loadedUrl = url
         }
         DisposableEffect(webView) {
             onDispose {
-                frontendJsCallback.detachFromWebView(webView)
+                // The JS bridge belongs to the WebContent, which outlives this view.
+                if (webContentState == null) frontendJsCallback.detachFromWebView(webView)
             }
         }
-        LaunchedEffect(webView) {
-            webViewActions.collect { action ->
-                action.run(webView)
+        if (webContentState != null) {
+            DisposableEffect(webView) {
+                webContentState.actionQueue.attach(webView, isSamePage = webContentState.loadedUrl == url)
+                onDispose { webContentState.actionQueue.detach(webView) }
+            }
+        } else {
+            LaunchedEffect(webView) {
+                webViewActions.collect { action ->
+                    action.run(webView)
+                }
             }
         }
         LaunchedEffect(webViewSettings, webView) {

@@ -1,0 +1,109 @@
+{
+    "context": {
+        "build": {
+            "brand": "google",
+            "device": "oriole",
+            "fingerprint": "google/oriole_beta/oriole:17/CP31.260623.012/16064790:user/release-keys",
+            "id": "CP31.260623.012",
+            "model": "Pixel 6",
+            "type": "user",
+            "version": {
+                "codename": "REL",
+                "sdk": 37
+            }
+        },
+        "cpuCoreCount": 8,
+        "cpuLocked": false,
+        "cpuMaxFreqHz": 2802000000,
+        "memTotalBytes": 7974752256,
+        "sustainedPerformanceModeEnabled": false,
+        "artMainlineVersion": 373041800,
+        "osCodenameAbbreviated": "REL",
+        "compilationMode": "run-from-apk",
+        "payload": {}
+    },
+    "benchmarks": [
+        {
+            "name": "startupAndroidView",
+            "params": {},
+            "className": "io.homeassistant.companion.android.benchmark.FrontendBenchmark",
+            "totalRunTimeNs": 88288431521,
+            "metrics": {
+                "timeToInitialDisplayMs": {
+                    "minimum": 349.134888,
+                    "maximum": 372.477417,
+                    "median": 358.7818195,
+                    "coefficientOfVariation": 0.020139875306279243,
+                    "runs": [
+                        359.469279,
+                        358.09436,
+                        372.477417,
+                        349.134888,
+                        368.533082,
+                        360.050131,
+                        357.524495,
+                        357.107219,
+                        361.430217,
+                        349.572592
+                    ]
+                }
+            },
+            "sampledMetrics": {},
+            "warmupIterations": 0,
+            "repeatIterations": 10,
+            "thermalThrottleSleepSeconds": 0,
+            "profilerOutputs": [
+                {
+                    "type": "PerfettoTrace",
+                    "label": "Trace Iteration 0",
+                    "filename": "FrontendBenchmark_startupAndroidView_iter000_2026-12-17-14-00-57.perfetto-trace"
+                },
+                {
+                    "type": "PerfettoTrace",
+                    "label": "Trace Iteration 1",
+                    "filename": "FrontendBenchmark_startupAndroidView_iter001_2026-12-17-14-01-04.perfetto-trace"
+                },
+                {
+                    "type": "PerfettoTrace",
+                    "label": "Trace Iteration 2",
+                    "filename": "FrontendBenchmark_startupAndroidView_iter002_2026-12-17-14-01-11.perfetto-trace"
+                },
+                {
+                    "type": "PerfettoTrace",
+                    "label": "Trace Iteration 3",
+                    "filename": "FrontendBenchmark_startupAndroidView_iter003_2026-12-17-14-01-18.perfetto-trace"
+                },
+                {
+                    "type": "PerfettoTrace",
+                    "label": "Trace Iteration 4",
+                    "filename": "FrontendBenchmark_startupAndroidView_iter004_2026-12-17-14-01-25.perfetto-trace"
+                },
+                {
+                    "type": "PerfettoTrace",
+                    "label": "Trace Iteration 5",
+                    "filename": "FrontendBenchmark_startupAndroidView_iter005_2026-12-17-14-01-32.perfetto-trace"
+                },
+                {
+                    "type": "PerfettoTrace",
+                    "label": "Trace Iteration 6",
+                    "filename": "FrontendBenchmark_startupAndroidView_iter006_2026-12-17-14-01-40.perfetto-trace"
+                },
+                {
+                    "type": "PerfettoTrace",
+                    "label": "Trace Iteration 7",
+                    "filename": "FrontendBenchmark_startupAndroidView_iter007_2026-12-17-14-01-46.perfetto-trace"
+                },
+                {
+                    "type": "PerfettoTrace",
+                    "label": "Trace Iteration 8",
+                    "filename": "FrontendBenchmark_startupAndroidView_iter008_2026-12-17-14-01-54.perfetto-trace"
+                },
+                {
+                    "type": "PerfettoTrace",
+                    "label": "Trace Iteration 9",
+                    "filename": "FrontendBenchmark_startupAndroidView_iter009_2026-12-17-14-02-01.perfetto-trace"
+                }
+            ]
+        }
+    ]
+}

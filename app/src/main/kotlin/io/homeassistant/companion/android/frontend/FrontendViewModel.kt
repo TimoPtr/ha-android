@@ -146,6 +146,7 @@ internal class FrontendViewModel @VisibleForTesting constructor(
     private val webRtcHandler: FrontendWebRtcHandler,
     private val keyChainRepository: KeyChainRepository,
     nightModeManager: NightModeManager,
+    createWebContentState: () -> FrontendWebContentState? = { null },
 ) : ViewModel(),
     FrontendConnectionErrorStateProvider {
 
@@ -197,6 +198,7 @@ internal class FrontendViewModel @VisibleForTesting constructor(
         webRtcHandler = webRtcHandler,
         keyChainRepository = keyChainRepository,
         nightModeManager = nightModeManager,
+        createWebContentState = ::createFrontendWebContentState,
     )
 
     /**
@@ -250,6 +252,16 @@ internal class FrontendViewModel @VisibleForTesting constructor(
 
     private val _webViewActions = MutableSharedFlow<WebViewAction>(extraBufferCapacity = 1)
     val webViewActions: Flow<WebViewAction> = merge(_webViewActions, frontendBusObserver.webViewActions())
+
+    /**
+     * The page kept across views together with its one-time setup, or null when the screen must use
+     * the `AndroidView` path. Closed with this ViewModel.
+     */
+    val webContentState: FrontendWebContentState? = createWebContentState()?.also { state ->
+        addCloseable(state.webContent)
+        // Collected here and not by the screen, which would miss the actions emitted while it is recreated.
+        viewModelScope.launch { webViewActions.collect(state.actionQueue::send) }
+    }
 
     /**
      * Latest device safe-area insets reported by the screen, reapplied to the frontend on connect and

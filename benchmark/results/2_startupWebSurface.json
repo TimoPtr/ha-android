@@ -1,0 +1,109 @@
+{
+    "context": {
+        "build": {
+            "brand": "google",
+            "device": "oriole",
+            "fingerprint": "google/oriole_beta/oriole:17/CP31.260623.012/16064790:user/release-keys",
+            "id": "CP31.260623.012",
+            "model": "Pixel 6",
+            "type": "user",
+            "version": {
+                "codename": "REL",
+                "sdk": 37
+            }
+        },
+        "cpuCoreCount": 8,
+        "cpuLocked": false,
+        "cpuMaxFreqHz": 2802000000,
+        "memTotalBytes": 7974752256,
+        "sustainedPerformanceModeEnabled": false,
+        "artMainlineVersion": 373041800,
+        "osCodenameAbbreviated": "REL",
+        "compilationMode": "run-from-apk",
+        "payload": {}
+    },
+    "benchmarks": [
+        {
+            "name": "startupWebSurface",
+            "params": {},
+            "className": "io.homeassistant.companion.android.benchmark.FrontendBenchmark",
+            "totalRunTimeNs": 88076305381,
+            "metrics": {
+                "timeToInitialDisplayMs": {
+                    "minimum": 352.629435,
+                    "maximum": 363.050008,
+                    "median": 355.6459965,
+                    "coefficientOfVariation": 0.010071170674291283,
+                    "runs": [
+                        357.104858,
+                        362.358765,
+                        353.481201,
+                        363.050008,
+                        354.626913,
+                        355.790365,
+                        352.629435,
+                        359.678426,
+                        355.501628,
+                        355.265666
+                    ]
+                }
+            },
+            "sampledMetrics": {},
+            "warmupIterations": 0,
+            "repeatIterations": 10,
+            "thermalThrottleSleepSeconds": 0,
+            "profilerOutputs": [
+                {
+                    "type": "PerfettoTrace",
+                    "label": "Trace Iteration 0",
+                    "filename": "FrontendBenchmark_startupWebSurface_iter000_2026-12-17-14-02-29.perfetto-trace"
+                },
+                {
+                    "type": "PerfettoTrace",
+                    "label": "Trace Iteration 1",
+                    "filename": "FrontendBenchmark_startupWebSurface_iter001_2026-12-17-14-02-36.perfetto-trace"
+                },
+                {
+                    "type": "PerfettoTrace",
+                    "label": "Trace Iteration 2",
+                    "filename": "FrontendBenchmark_startupWebSurface_iter002_2026-12-17-14-02-43.perfetto-trace"
+                },
+                {
+                    "type": "PerfettoTrace",
+                    "label": "Trace Iteration 3",
+                    "filename": "FrontendBenchmark_startupWebSurface_iter003_2026-12-17-14-02-50.perfetto-trace"
+                },
+                {
+                    "type": "PerfettoTrace",
+                    "label": "Trace Iteration 4",
+                    "filename": "FrontendBenchmark_startupWebSurface_iter004_2026-12-17-14-02-57.perfetto-trace"
+                },
+                {
+                    "type": "PerfettoTrace",
+                    "label": "Trace Iteration 5",
+                    "filename": "FrontendBenchmark_startupWebSurface_iter005_2026-12-17-14-03-04.perfetto-trace"
+                },
+                {
+                    "type": "PerfettoTrace",
+                    "label": "Trace Iteration 6",
+                    "filename": "FrontendBenchmark_startupWebSurface_iter006_2026-12-17-14-03-11.perfetto-trace"
+                },
+                {
+                    "type": "PerfettoTrace",
+                    "label": "Trace Iteration 7",
+                    "filename": "FrontendBenchmark_startupWebSurface_iter007_2026-12-17-14-03-18.perfetto-trace"
+                },
+                {
+                    "type": "PerfettoTrace",
+                    "label": "Trace Iteration 8",
+                    "filename": "FrontendBenchmark_startupWebSurface_iter008_2026-12-17-14-03-26.perfetto-trace"
+                },
+                {
+                    "type": "PerfettoTrace",
+                    "label": "Trace Iteration 9",
+                    "filename": "FrontendBenchmark_startupWebSurface_iter009_2026-12-17-14-03-33.perfetto-trace"
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,8 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Merged into the release build only with -Pbenchmark, so Macrobenchmark can trace it. -->
+    <application>
+        <profileable android:shell="true" />
+    </application>
+
+</manifest>

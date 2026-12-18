@@ -71,6 +71,8 @@ class AndroidApplicationDependenciesConventionPlugin : Plugin<Project> {
 
                     "implementation"(libs.biometric)
                     "implementation"(libs.biometric.compose)
+                    "implementation"(libs.web)
+                    "implementation"(libs.web.compose)
                     "implementation"(libs.webkit)
                     "implementation"(libs.androidx.window)
                     "implementation"(libs.androidx.browser)
